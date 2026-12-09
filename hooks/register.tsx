@@ -205,6 +205,8 @@ type Rect = { x: number; y: number; w: number; h: number; c: string }
 
 const PILE_ROWS = 5 // the floating box's height, in rows
 const PILE_SINK = 0.25 // how far it reaches below the message box's top edge, where it is cut
+const PILE_MARGIN = 3 // columns of margin left over on the two sides together
+const PILE_RIGHT = 1.2 // the cell starts about this far right of the box's right edge
 const SNOW_WHITE = '#f3f7fb'
 const SNOW_RIM = '#93a9c2'
 
@@ -336,17 +338,27 @@ export const register: Register = on => {
   // Snow standing on the message box's top edge, with Clawd sitting in it.
   // The cell beside the box takes no room (width 0); the drift floats from it,
   // its right end at the box's right edge, its foot just under the box's top.
+  //
+  // The box is centered in the chat pane and stops growing on a wide window, so
+  // its width is the pane's (`floatColumns`) less the free gutter on each side
+  // (`maxColumns` is the one on the right) and a little margin.
   on('ui.render', { component: 'BesidePrompt' }, ($, e, next) => {
-    if (e.surface !== 'desktop' || e.props.floatColumns < 24) {
+    if (e.surface !== 'desktop') {
+      return next(e)
+    }
+
+    const gutter = Math.max(0, Math.floor(e.props.maxColumns))
+    const width = Math.floor(e.props.floatColumns) - 2 * gutter - PILE_MARGIN
+
+    if (width < 24) {
       return next(e)
     }
 
     const { Box } = $.ui.resolve(e)
-    const width = Math.floor(e.props.floatColumns) - 3
 
     return (
       <Box width={0}>
-        <Box position="absolute" anchor="above" bottom={-PILE_SINK} right={0} width={width} height={PILE_ROWS}>
+        <Box position="absolute" anchor="above" bottom={-PILE_SINK} right={PILE_RIGHT} width={width} height={PILE_ROWS}>
           {snowPile(width).map(r => (
             <Box position="absolute" left={r.x} top={r.y} width={r.w} height={r.h} backgroundColor={r.c} />
           ))}

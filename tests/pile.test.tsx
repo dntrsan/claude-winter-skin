@@ -23,3 +23,16 @@ test('the terminal draws no pile', async $ => {
   expect(await ui.find({ type: 'Box' })).toBeUndefined()
   await ui.unmount()
 })
+
+test('a wide window keeps the pile to the centered message box', async $ => {
+  const ui = await $.ui.mount({
+    plugin: 'winter-snow',
+    surface: 'desktop',
+    component: 'BesidePrompt',
+    props: { maxColumns: 30, floatColumns: 160, isWorking: false, floatRows: 12, view: {} },
+  })
+  const pile = await ui.find({ type: 'Box', props: { position: 'absolute', anchor: 'above' } } as never)
+
+  expect(JSON.stringify(pile)).toContain('"width":97')
+  await ui.unmount()
+})
