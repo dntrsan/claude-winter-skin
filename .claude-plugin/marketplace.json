@@ -1,0 +1,6 @@
+{
+  "name": "claude-winter-skin",
+  "description": "A winter look for the Claude desktop app: falling snow, snow on your bubbles and the message box, and Clawd in a knit hat",
+  "owner": { "name": "dntrsan" },
+  "plugins": [{ "name": "winter-snow", "source": "./" }]
+}
