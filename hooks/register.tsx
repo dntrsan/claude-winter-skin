@@ -1,45 +1,6 @@
-import type { Register, ThemeColors, ThemeMessageRule, ThemeSetArgs } from 'claude-code'
+import type { Register, ThemeMessageRule, ThemeSetArgs } from 'claude-code'
 
-import { makeColors } from './make-colors.js'
-
-// Snowy blue-gray by day, a moonlit night in dark mode.
-const { theme, problems } = makeColors({
-  label: 'Winter snow',
-  roles: { accent: '#3d6fa8', danger: '#c0413a', success: '#3b7d5a', warning: '#b37a1c', pro: '#7b5ba8' },
-  light: {
-    gray: {
-      anchors: {
-        'surface-0': '#e6edf4',
-        'surface-1': '#edf2f7',
-        'surface-2': '#f4f7fa',
-        'text-primary': '#16202c',
-        'text-secondary': '#384657',
-        'text-muted': '#526073',
-      },
-    },
-  },
-  dark: {
-    gray: {
-      anchors: {
-        'surface-0': '#0f1724',
-        'surface-1': '#162030',
-        'surface-2': '#1c283a',
-        'surface-3': '#223045',
-        'text-primary': '#e9eff6',
-        'text-secondary': '#c2ccd9',
-        'text-muted': '#97a4b6',
-      },
-    },
-  },
-})
-
-const COLORS: ThemeColors = {
-  ...theme,
-  inputs: {
-    light: { ...theme.inputs.light, 'bg-user-message': '#d8e3ee', 'text-user-message': '#16202c' },
-    dark: { ...theme.inputs.dark, 'bg-user-message': '#24324a', 'text-user-message': '#e9eff6' },
-  },
-}
+import { COLORS } from './colors.js'
 
 // The person's bubble with a cap of snow on top. 64 by 64, cut in nine:
 // the top band (24) holds the snow and tiles sideways, so long bubbles get more lumps.
@@ -288,6 +249,24 @@ function snowPile(width: number): Rect[] {
   return [...snow.map(rim), ...snow, ...clawdPixels(ox, oy), ...lip]
 }
 
+// The drift depends on the width alone, so each width is worked out once; the
+// prompt is drawn again far more often than the window changes size.
+const piles = new Map<number, Rect[]>()
+
+function pileFor(width: number): Rect[] {
+  let pile = piles.get(width)
+
+  if (pile === undefined) {
+    if (piles.size >= 32) {
+      piles.clear()
+    }
+    pile = snowPile(width)
+    piles.set(width, pile)
+  }
+
+  return pile
+}
+
 const SCENE_NAME = 'winter-snow'
 
 const LOOK: ThemeSetArgs = {
@@ -303,11 +282,6 @@ const LOOK_PLAIN: ThemeSetArgs = {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
-
-    if (unpainted !== undefined) {
-      $.ui.log(unpainted)
-    }
     try {
       const set = await $.theme.set(LOOK)
 
@@ -359,7 +333,7 @@ export const register: Register = on => {
     return (
       <Box width={0}>
         <Box position="absolute" anchor="above" bottom={-PILE_SINK} right={PILE_RIGHT} width={width} height={PILE_ROWS}>
-          {snowPile(width).map(r => (
+          {pileFor(width).map(r => (
             <Box position="absolute" left={r.x} top={r.y} width={r.w} height={r.h} backgroundColor={r.c} />
           ))}
         </Box>

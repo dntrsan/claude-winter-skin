@@ -46,8 +46,9 @@ A plugin installed at the user scope loads in the desktop app's sessions too.
   OS でアニメーションを減らす設定にしていると、雪は止まった状態で表示されます。
 - Clawd is Anthropic's mascot. This is an unofficial fan-made mod, not made or endorsed by Anthropic.
   Clawd は Anthropic のマスコットです。この mod は非公式のファンメイドです。
-- `hooks/make-colors.js` and `hooks/make-colors.d.ts` are copied unchanged from Claude Code's plugin-authoring skill, which provides them for mods to include.
+- The palette in `hooks/colors.js` was worked out once with `makeColors` from Claude Code's plugin-authoring skill and is kept as plain data, so a new session has nothing to compute before the look appears.
+  配色は一度だけ計算して、値をそのまま持たせています。セッションを開くたびに計算し直さないので、見た目が早く出ます。
 
 ## License
 
-MIT (see [LICENSE](LICENSE)), except the two `make-colors` files noted above.
+MIT (see [LICENSE](LICENSE)).
